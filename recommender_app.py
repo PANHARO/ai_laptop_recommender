@@ -1,8 +1,11 @@
 """Student-facing Streamlit app for the verified Cambodian laptop snapshot."""
 
 from collections import Counter
+from contextlib import nullcontext
+from html import escape
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import streamlit as st
 
@@ -12,6 +15,8 @@ from laptop_pilot.ranking import PREFERENCES, content_score, eligibility, matche
 ROOT = Path(__file__).resolve().parent
 CATALOG = ROOT / "data/pilot_catalogue.json"
 BENCHMARK = ROOT / "reports/public_choice_benchmark.json"
+PREVIEW_IMAGES = ROOT / "data/laptop_preview_images.json"
+THEME = ROOT / "recommender_theme.css"
 
 DEFAULT_PROFILE = {
     "budget_usd": 700,
@@ -50,6 +55,26 @@ def specification(value, unit=""):
     return f"{value}{unit}" if value not in ("", None) else "Unlisted"
 
 
+def load_preview_images():
+    try:
+        previews = json.loads(PREVIEW_IMAGES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return previews if isinstance(previews, dict) else {}
+
+
+def show_preview(photo, model, offer_id):
+    url = photo.get("url") if isinstance(photo, dict) and photo.get("offer_id") == offer_id else None
+    if isinstance(url, str) and url.startswith("https://") and urlsplit(url).hostname:
+        st.html(
+            f'<div class="laptop-photo"><img src="{escape(url, quote=True)}" '
+            f'alt="{escape(model, quote=True)} retailer photo" loading="lazy" decoding="async" '
+            'referrerpolicy="no-referrer"></div>'
+        )
+    else:
+        st.html('<div class="laptop-photo">Photo unavailable</div>')
+
+
 def laptop_matches(cards, profile):
     rows, excluded = [], []
     for card in cards.values():
@@ -65,15 +90,17 @@ def laptop_matches(cards, profile):
 
 def search_form():
     with st.form("laptop_search", border=False):
-        budget = st.number_input("Maximum budget (USD)", min_value=1.0, value=700.0, step=25.0)
-        ram = st.selectbox("Minimum RAM", [None, 4, 8, 16, 24, 32, 64, 128], index=3,
-                           format_func=lambda value: specification(value, " GB") if value else "Any")
-        storage = st.selectbox("Minimum storage", [None, 128, 256, 512, 1000, 2000, 4000], index=3,
-                               format_func=lambda value: specification(value, " GB") if value else "Any")
+        budget_input, ram_input, storage_input = st.columns(3)
+        budget = budget_input.number_input("Maximum budget (USD)", min_value=1.0, value=700.0, step=25.0)
+        ram = ram_input.selectbox("Minimum RAM", [None, 4, 8, 16, 24, 32, 64, 128], index=3,
+                                  format_func=lambda value: specification(value, " GB") if value else "Any")
+        storage = storage_input.selectbox("Minimum storage", [None, 128, 256, 512, 1000, 2000, 4000], index=3,
+                                          format_func=lambda value: specification(value, " GB") if value else "Any")
         with st.expander("Weight and graphics requirements"):
-            weight = st.number_input("Maximum weight (kg)", min_value=0.1, value=None,
-                                     step=0.1, placeholder="Any weight")
-            gpu = st.selectbox("Required graphics", GPU_OPTIONS.keys(), format_func=GPU_OPTIONS.get)
+            weight_input, gpu_input = st.columns(2)
+            weight = weight_input.number_input("Maximum weight (kg)", min_value=0.1, value=None,
+                                               step=0.1, placeholder="Any weight")
+            gpu = gpu_input.selectbox("Required graphics", GPU_OPTIONS.keys(), format_func=GPU_OPTIONS.get)
 
         preferences = {}
         with st.expander("Advanced preferences"):
@@ -85,13 +112,15 @@ def search_form():
                 ("weight", "Preferred maximum weight (kg)", 0.1, 0.1),
                 ("screen", "Preferred screen size (inches)", 1.0, 0.5),
             ):
-                preferences[PREFERENCES[key]] = st.number_input(label, min_value=minimum,
-                                                               value=None, step=step, placeholder="Optional")
+                target, importance = st.columns(2)
+                preferences[PREFERENCES[key]] = target.number_input(label, min_value=minimum,
+                                                                   value=None, step=step, placeholder="Optional")
                 name = "RAM" if key == "ram" else key.capitalize()
-                preferences[f"importance_{key}"] = st.slider(f"{name} importance", 0, 5, 0)
-            preferences["preferred_gpu_type"] = st.selectbox("Preferred graphics", GPU_OPTIONS.keys(),
-                                                             format_func=GPU_OPTIONS.get)
-            preferences["importance_gpu"] = st.slider("Graphics importance", 0, 5, 0)
+                preferences[f"importance_{key}"] = importance.slider(f"{name} importance", 0, 5, 0)
+            target, importance = st.columns(2)
+            preferences["preferred_gpu_type"] = target.selectbox("Preferred graphics", GPU_OPTIONS.keys(),
+                                                                 format_func=GPU_OPTIONS.get)
+            preferences["importance_gpu"] = importance.slider("Graphics importance", 0, 5, 0)
 
         submitted = st.form_submit_button("Find matches", type="primary", width="stretch")
     if submitted:
@@ -108,14 +137,18 @@ def search_form():
                 st.error("Check your budget and hardware preferences.")
         else:
             st.session_state["recommendation_profile"] = profile
+            st.session_state["search_revision"] += 1
+            return True
+    return False
 
 
 def show_no_matches(excluded, profile):
     st.info("No laptops meet this budget and all of your required specs.")
     prices = [number(card["offer"]["price_usd"]) for card, reasons in excluded if reasons == ["over_budget"]]
     if prices:
-        st.write(f"The lowest recorded offer meeting your hardware requirements is **{dollars(min(prices))}**, "
-                 f"**{dollars(min(prices) - profile['budget_usd'])}** over your budget.")
+        lowest = min(prices)
+        st.write(rf"The lowest recorded offer meeting your hardware requirements is **\{dollars(lowest)}**, "
+                 rf"**\{dollars(lowest - profile['budget_usd'])}** over your budget.")
     counts = Counter(reason for _, reasons in excluded if "over_budget" not in reasons for reason in reasons)
     if counts:
         bottlenecks = [f"{REQUIREMENT_LABELS[reason]} ({count})" for reason, count in counts.most_common(2)]
@@ -124,19 +157,49 @@ def show_no_matches(excluded, profile):
         st.caption("Try a higher budget or change a hardware requirement to see alternatives.")
 
 
-def show_laptop(card, profile, position):
+def show_specs(hardware):
+    graphics = " · ".join(filter(None, (
+        hardware["gpu_model"], hardware["gpu_type"].capitalize(),
+        f'{hardware["gpu_vram_gb"]} GB VRAM' if hardware["gpu_vram_gb"] else "",
+    )))
+    display = " · ".join(filter(None, (
+        f'{hardware["screen_inches"]}-inch' if hardware["screen_inches"] else "",
+        hardware["display_resolution"].replace("x", " × "),
+        f'{hardware["refresh_hz"]} Hz' if hardware["refresh_hz"] else "",
+    )))
+    memory = f'{hardware["ram_gb"]} GB {hardware["ram_type"]}'.strip() if hardware["ram_gb"] else ""
+    storage = (f'{hardware["storage_gb"]} GB {hardware["storage_type"].upper()}'.strip()
+               if hardware["storage_gb"] else "")
+    specs = (
+        ("Processor", hardware["cpu_model"]),
+        ("Graphics", graphics),
+        ("Memory", memory),
+        ("Storage", storage),
+        ("Display", display),
+        ("Weight", specification(hardware["weight_kg"], " kg")),
+    )
+    items = "".join(f"<div><dt>{label}</dt><dd>{escape(specification(value))}</dd></div>"
+                    for label, value in specs)
+    st.html(f'<dl class="laptop-specs" aria-label="Laptop specifications">{items}</dl>')
+
+
+def show_laptop(card, profile, position, photo):
     hardware, offer = card["hardware"], card["offer"]
     price = number(offer["price_usd"])
     amount_left = profile["budget_usd"] - price
     stock = offer["availability_text"] or "Availability unlisted"
     delivered_os = (offer.get("delivered_os") or "").strip() or "Not stated"
     with st.container(border=True, key=f"laptop_{card['configuration_id']}"):
-        st.markdown(f"### {position}. {hardware['model']}")
-        st.markdown(f"**{dollars(price)}** · {offer['retailer']}")
+        preview, details = st.columns([1, 3], gap="medium", vertical_alignment="center")
+        with preview:
+            show_preview(photo, hardware["model"], offer["offer_id"])
+        with details:
+            st.markdown(f"### {position}. {hardware['model']}")
+            with st.container(key=f"offer_price_{card['configuration_id']}"):
+                st.markdown(f"**{dollars(price)}** · {offer['retailer']}")
+            show_specs(hardware)
+            st.caption(f"Listed operating system · {delivered_os}")
         st.caption(f"Price observed {offer['observed_date']} · {stock}")
-        st.write(f"{specification(hardware['ram_gb'], ' GB RAM')} · "
-                 f"{specification(hardware['storage_gb'], ' GB storage')}")
-        st.caption(f"Listed operating system · {delivered_os}")
         st.caption("Meets your required specs. "
                    + (f"{dollars(amount_left)} under budget." if amount_left else "Exactly at your budget limit."))
         preference_matches = matches(profile, card)
@@ -144,60 +207,56 @@ def show_laptop(card, profile, position):
                           if profile[f"importance_{preference}"] and preference_matches[preference] == 1]
         if strong_matches:
             st.caption("Also matches your " + ", ".join(strong_matches) + ".")
-        with st.expander("Full specs and retailer"):
-            for label, value in (
-                ("Processor", specification(hardware["cpu_model"])),
-                ("Graphics", specification(hardware["gpu_model"])),
-                ("Screen", specification(hardware["screen_inches"], " inches")),
-                ("Weight", specification(hardware["weight_kg"], " kg")),
-            ):
-                st.markdown(f"**{label}** · {value}")
+        with st.expander("Listing details and source"):
+            st.markdown(f"**Manufacturer SKU** · {specification(hardware['manufacturer_sku'])}")
+            if hardware["display_text"]:
+                st.markdown(f"**Display notes** · {hardware['display_text']}")
             st.link_button("View recorded retailer listing", offer["source_url"])
 
 
 def show_study():
     st.subheader("Public laptop choice benchmark")
+    st.write("We use the public Item Response Warehouse dataset to train and evaluate choice "
+             "models offline. Each task records which of two hypothetical laptops a U.S. "
+             "adult chose. The app reads the saved benchmark results from that experiment.")
+    st.write("Live recommendations use the verified Cambodian retailer catalogue. Your budget "
+             "and required hardware determine eligibility. Your weighted preferences determine "
+             "the ranking, with cheaper offers first when scores tie.")
     try:
         report = json.loads(BENCHMARK.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         st.warning("The public benchmark report is unavailable.")
         return
 
-    st.write("The benchmark predicts which of two hypothetical laptops a U.S. adult chose. "
-             "Pairwise accuracy measures how often each method picked the observed choice.")
+    st.write("The main benchmark uses price, brand, processor, RAM, and storage. We keep each "
+             "respondent’s choices together when splitting data for evaluation. Pairwise accuracy "
+             "measures how often a method picked the observed choice.")
     left, middle, right = st.columns(3)
     left.metric("Public choices", f"{report['pairs']:,}")
     middle.metric("Respondents", f"{report['respondents']:,}")
     right.metric("Evaluation folds", report["outer_folds"])
-    st.dataframe(
-        [{"Method": label,
-          "Pairwise accuracy": f"{report['metrics'][key]['pairwise_accuracy']:.2%}"}
-         for key, label in METHOD_LABELS.items()],
-        hide_index=True,
-    )
+    rows = ["| Method | Pairwise accuracy |", "| :--- | ---: |"]
+    rows.extend(f"| {label} | {report['metrics'][key]['pairwise_accuracy']:.2%} |"
+                for key, label in METHOD_LABELS.items())
+    st.markdown("\n".join(rows))
     gain = report["paired_accuracy_differences"]["logistic_regression_minus_cheaper_laptop"]["accuracy_difference"]
     st.write(f"Logistic regression improved on the cheaper-laptop baseline by **{100 * gain:.2f} percentage points**.")
-    st.caption("The benchmark evaluates the U.S. experiment. The Cambodian shortlist uses the shopper’s own inputs and dated retailer offers.")
+    st.caption("These scores measure prediction of U.S. choices. Suitability for Cambodian students requires local evaluation.")
     st.link_button("Open public dataset", report["source"])
 
 
 def main():
     st.set_page_config(page_title="Cambodia Laptop Finder", layout="wide")
-    st.markdown(
-        """
-        <style>
-        .block-container { max-width: 1190px; padding-top: 2.6rem; }
-        .st-key-intro h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.08; }
-        .st-key-intro { padding-bottom: .75rem; }
-        .st-key-search_panel { border-radius: 1rem; }
-        [class*="st-key-laptop_"] h3 { padding-top: 0; font-size: 1.18rem; line-height: 1.3; }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.html(THEME)
     with st.container(key="intro"):
-        st.title("Cambodia Laptop Finder")
-        st.write("Find a laptop that fits your budget and the way you study.")
+        heading, appearance = st.columns([4, 1], vertical_alignment="top")
+        with heading:
+            st.title("Cambodia Laptop Finder")
+            st.write("Find a laptop that fits your budget and the way you study.")
+        with appearance:
+            dark_mode = st.toggle("Dark mode", key="finder_dark_mode")
+    if dark_mode:
+        st.html('<span id="finder-dark-mode" hidden></span>')
     search, study = st.tabs(["Find a laptop", "Study results"])
     with search:
         try:
@@ -206,22 +265,26 @@ def main():
             st.error("The verified laptop catalog could not be loaded.")
         else:
             st.caption(f"{len(cards)} verified configurations · Dated Cambodian retailer offers. Confirm price and stock with the retailer.")
-            form, results = st.columns([0.85, 1.15], gap="large")
-            with form:
-                with st.container(border=True, key="search_panel"):
-                    st.subheader("Your requirements")
-                    st.session_state.setdefault("recommendation_profile", DEFAULT_PROFILE)
-                    search_form()
-            with results:
+            with st.container(border=True, key="search_panel"):
+                st.subheader("Your requirements")
+                st.session_state.setdefault("recommendation_profile", DEFAULT_PROFILE)
+                st.session_state.setdefault("search_revision", 0)
+                submitted = search_form()
+            with st.container(key="recommendations"):
                 st.subheader("Recommended laptops")
+                st.caption("Matches use your requirements and the Cambodian catalogue. See Study results for the public dataset benchmark.")
                 profile = st.session_state.get("recommendation_profile")
                 if profile is not None:
-                    ranked, excluded = laptop_matches(cards, profile)
+                    loading = st.spinner("Searching verified laptop offers…") if submitted else nullcontext()
+                    with loading:
+                        ranked, excluded = laptop_matches(cards, profile)
                     if ranked:
                         shown = ranked[:5]
+                        photos = load_preview_images()
                         st.caption(f"Showing {len(shown)} of {len(ranked)} eligible laptops · Budget {dollars(profile['budget_usd'])}")
-                        for position, card in enumerate(shown, start=1):
-                            show_laptop(card, profile, position)
+                        with st.container(key=f"search_results_{st.session_state.search_revision}"):
+                            for position, card in enumerate(shown, start=1):
+                                show_laptop(card, profile, position, photos.get(card["configuration_id"], {}))
                     else:
                         show_no_matches(excluded, profile)
     with study:

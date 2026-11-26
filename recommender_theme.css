@@ -1,0 +1,423 @@
+:root {
+    color-scheme: light;
+    --finder-page: #f6f6f6;
+    --finder-surface: #ffffff;
+    --finder-field: #f1f1f1;
+    --finder-hover: #e8e8e8;
+    --finder-ink: #171717;
+    --finder-muted: #575757;
+    --finder-line: #d8d8d8;
+    --finder-action: #171717;
+    --finder-action-ink: #ffffff;
+    --finder-focus: #525252;
+    --finder-shadow: 0 10px 30px rgb(0 0 0 / 4%);
+}
+
+:root:has(#finder-dark-mode) {
+    color-scheme: dark;
+    --finder-page: #111111;
+    --finder-surface: #1b1b1b;
+    --finder-field: #252525;
+    --finder-hover: #303030;
+    --finder-ink: #f5f5f5;
+    --finder-muted: #b9b9b9;
+    --finder-line: #3e3e3e;
+    --finder-action: #f0f0f0;
+    --finder-action-ink: #101010;
+    --finder-focus: #bcbcbc;
+    --finder-shadow: 0 10px 30px rgb(0 0 0 / 18%);
+}
+
+.stApp,
+[data-testid="stHeader"] {
+    background: var(--finder-page);
+    color: var(--finder-ink);
+}
+
+.stApp {
+    --primary-color: var(--finder-action);
+    --background-color: var(--finder-page);
+    --secondary-background-color: var(--finder-field);
+    --text-color: var(--finder-ink);
+    transition: background-color 180ms ease, color 180ms ease;
+}
+
+.stMainBlockContainer {
+    width: 100%;
+    max-width: none;
+    padding-inline: clamp(1rem, 3.5vw, 4rem);
+    padding-top: 4.4rem;
+    padding-bottom: 3rem;
+}
+
+.st-key-intro {
+    padding-bottom: 1.25rem;
+}
+
+.st-key-intro h1 {
+    padding: 0 0 .25rem;
+    font-size: clamp(2.25rem, 4.7vw, 4.125rem);
+    font-weight: 750;
+    line-height: 1.02;
+    letter-spacing: -.055em;
+}
+
+.st-key-intro [data-testid="stMarkdownContainer"] p {
+    color: var(--finder-muted);
+    font-size: 1.05rem;
+}
+
+.st-key-finder_dark_mode [data-testid="stCheckbox"] {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: .55rem;
+}
+
+.st-key-finder_dark_mode label > div:empty,
+.st-key-finder_dark_mode label > div:has(> div:empty) {
+    background: #707070;
+}
+
+.st-key-finder_dark_mode label > div:has(> div:empty) > div {
+    background: #fff;
+}
+
+.st-key-finder_dark_mode label[data-selected] > div:has(> div:empty) {
+    background: var(--finder-action);
+}
+
+.st-key-finder_dark_mode label[data-selected] > div:has(> div:empty) > div {
+    background: var(--finder-action-ink);
+}
+
+.st-key-finder_dark_mode label[data-focus-visible] {
+    outline: 2px solid var(--finder-focus);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.stElementContainer:has(#finder-dark-mode) {
+    display: none;
+}
+
+[data-testid="stCaptionContainer"] {
+    opacity: 1;
+}
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p {
+    color: var(--finder-muted);
+}
+
+.stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stMetricLabel"] p,
+.stApp [data-testid="stMetricValue"],
+.stApp [data-testid="stMetricValue"] p {
+    color: var(--finder-ink);
+}
+
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-headerNoPadding"],
+[data-testid="stToolbar"] button,
+[data-testid="stHeader"] button {
+    color: var(--finder-ink);
+}
+
+.stTabs [role="tablist"] {
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--finder-line);
+}
+
+.stTabs [role="tab"] {
+    color: var(--finder-muted);
+    min-height: 2.65rem;
+}
+
+.stTabs [role="tab"][aria-selected="true"],
+.stTabs [role="tab"]:hover {
+    color: var(--finder-ink);
+}
+
+.stTabs [role="tab"]:focus-visible {
+    outline: 2px solid var(--finder-focus);
+    outline-offset: -2px;
+}
+
+.stTabs .react-aria-SelectionIndicator {
+    background: var(--finder-action);
+}
+
+[data-testid="stTabs"] [role="tabpanel"] {
+    padding-top: 1.1rem;
+}
+
+.st-key-search_panel,
+[class*="st-key-laptop_"] {
+    background: var(--finder-surface);
+    border: 1px solid var(--finder-line);
+    border-radius: 1.2rem;
+    padding: clamp(1rem, 2vw, 1.65rem);
+    box-shadow: var(--finder-shadow);
+}
+
+.st-key-recommendations {
+    margin-top: .75rem;
+}
+
+[data-testid="stSubheader"] {
+    font-size: 1.35rem;
+    letter-spacing: -.024em;
+}
+
+[class*="st-key-laptop_"] h3 {
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: clamp(1.12rem, 1.6vw, 1.45rem);
+    line-height: 1.28;
+    letter-spacing: -.022em;
+    overflow-wrap: anywhere;
+}
+
+[class*="st-key-offer_price_"] strong {
+    font-size: 1.35rem;
+    margin-right: .15rem;
+}
+
+[data-testid="stHtml"] .laptop-specs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .65rem;
+    margin: 0;
+    padding: 0;
+}
+
+.laptop-specs > div {
+    border: 1px solid var(--finder-line);
+    border-radius: .65rem;
+    background: var(--finder-field);
+    padding: .65rem .8rem;
+}
+
+.laptop-specs dt {
+    color: var(--finder-muted);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.laptop-specs dd {
+    margin: .15rem 0 0;
+    color: var(--finder-ink);
+    font-size: .93rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.laptop-photo {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    min-height: 9.5rem;
+    height: clamp(11.5rem, 20vw, 17rem);
+    border: 1px solid var(--finder-line);
+    border-radius: .8rem;
+    background: #ffffff;
+    color: #575757;
+    font-size: .875rem;
+    text-align: center;
+    padding: .6rem;
+}
+
+.laptop-photo img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    color: #575757;
+}
+
+[class*="st-key-search_results_"] [class*="st-key-laptop_"] {
+    animation: finder-card-in 390ms ease-out both;
+    animation-delay: var(--finder-card-delay, 0ms);
+}
+
+[class*="st-key-search_results_"] > :nth-child(2) {
+    --finder-card-delay: 55ms;
+}
+[class*="st-key-search_results_"] > :nth-child(3) {
+    --finder-card-delay: 110ms;
+}
+[class*="st-key-search_results_"] > :nth-child(4) {
+    --finder-card-delay: 165ms;
+}
+[class*="st-key-search_results_"] > :nth-child(5) {
+    --finder-card-delay: 220ms;
+}
+
+@keyframes finder-card-in {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.stApp [data-testid="stNumberInputContainer"],
+.stApp .stSelectbox [role="group"] {
+    background: var(--finder-field);
+    color: var(--finder-ink);
+    border-color: var(--finder-line);
+}
+
+.stApp .stSelectbox button,
+.stApp input {
+    color: var(--finder-ink);
+}
+
+.stApp input::placeholder {
+    color: var(--finder-muted);
+}
+
+[data-testid="stNumberInput"] button {
+    background: var(--finder-field);
+    color: var(--finder-ink);
+    border-color: var(--finder-line);
+}
+
+[data-testid="stNumberInput"] button:hover,
+[data-testid="stNumberInput"] button:focus-visible {
+    background: var(--finder-hover);
+    color: var(--finder-ink);
+}
+
+.stApp .stSelectbox [role="group"]:focus-within,
+.stApp [data-testid="stNumberInputContainer"]:focus-within {
+    border-color: var(--finder-focus);
+}
+
+.react-aria-Popover:has([role="listbox"]),
+.react-aria-Popover [role="listbox"],
+.react-aria-Popover [role="option"] {
+    background: var(--finder-surface);
+    color: var(--finder-ink);
+}
+
+.react-aria-Popover [role="option"][data-focused],
+.react-aria-Popover [role="option"][aria-selected="true"] {
+    background: var(--finder-hover);
+    color: var(--finder-ink);
+}
+
+[data-testid="stExpander"] details,
+[data-testid="stExpander"] summary {
+    background: var(--finder-field);
+    border-color: var(--finder-line);
+    color: var(--finder-ink);
+}
+
+[data-testid="stExpander"] summary:hover {
+    background: var(--finder-hover);
+    color: var(--finder-ink);
+}
+
+[data-testid="stBaseButton-primaryFormSubmit"] {
+    border: 1px solid var(--finder-action);
+    border-radius: .65rem;
+    background: var(--finder-action);
+    color: var(--finder-action-ink);
+    min-height: 2.8rem;
+}
+
+[data-testid="stBaseButton-primaryFormSubmit"]:hover,
+[data-testid="stBaseButton-primaryFormSubmit"]:active {
+    background: var(--finder-action);
+    border-color: var(--finder-action);
+    color: var(--finder-action-ink);
+    opacity: .86;
+}
+
+[data-testid="stBaseButton-secondaryLink"] {
+    color: var(--finder-ink);
+    border-color: var(--finder-line);
+    background: var(--finder-surface);
+}
+
+[data-testid="stBaseButton-secondaryLink"]:hover {
+    color: var(--finder-ink);
+    border-color: var(--finder-focus);
+    background: var(--finder-hover);
+}
+
+.stApp :where(button, a, input, summary):focus-visible {
+    outline: 2px solid var(--finder-focus);
+    outline-offset: 2px;
+}
+
+.stApp [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) {
+    background: var(--finder-field);
+    color: var(--finder-ink);
+    border: 1px solid var(--finder-line);
+}
+
+.stApp [data-testid="stAlertContentInfo"] p {
+    color: var(--finder-ink);
+}
+
+.stApp :is([data-testid="stSliderTickBar"], [data-testid="stSliderThumbValue"]) p {
+    color: var(--finder-muted);
+}
+
+[data-testid="stMarkdownContainer"] table {
+    width: 100%;
+    background: var(--finder-surface);
+    color: var(--finder-ink);
+}
+
+[data-testid="stMarkdownContainer"] table :is(th, td) {
+    border-color: var(--finder-line);
+}
+
+[data-testid="stMarkdownContainer"] table th {
+    background: var(--finder-field);
+    color: var(--finder-ink);
+}
+
+@media (max-width: 1000px) {
+    [data-testid="stHtml"] .laptop-specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 730px) {
+    .stMainBlockContainer {
+        padding-top: 3.7rem;
+    }
+
+    .st-key-intro {
+        padding-bottom: .55rem;
+    }
+
+    .st-key-finder_dark_mode [data-testid="stCheckbox"] {
+        justify-content: flex-start;
+        padding-top: 0;
+    }
+
+    :is(.st-key-search_panel, [class*="st-key-laptop_"]) [data-testid="stHorizontalBlock"] {
+        flex-direction: column;
+        gap: .75rem;
+    }
+
+    :is(.st-key-search_panel, [class*="st-key-laptop_"]) [data-testid="stColumn"] {
+        width: 100%;
+        flex: auto;
+    }
+
+    .laptop-photo {
+        height: 11.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stApp {
+        transition: none;
+    }
+
+    [class*="st-key-search_results_"] [class*="st-key-laptop_"] {
+        animation: none;
+    }
+}

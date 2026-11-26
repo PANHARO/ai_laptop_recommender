@@ -45,7 +45,15 @@ class RecommenderAppTests(unittest.TestCase):
         self.assertFalse(self.app.error)
         self.assertTrue(any("matches your RAM target" in item.value for item in self.app.caption))
 
-    def test_each_card_shows_the_recorded_operating_system_or_not_stated(self):
+    def test_each_card_shows_recorded_specs_and_operating_system(self):
+        specs = [element.proto.body for element in self.app.get("html")
+                 if element.proto.body.startswith('<dl class="laptop-specs"')]
+        self.assertEqual(len(specs), 4)
+        self.assertTrue(all("<dt>Processor</dt>" in card and "<dt>Graphics</dt>" in card
+                            and "<dt>Display</dt>" in card for card in specs))
+        self.assertTrue(any("AMD R5-7520U" in card and "16 GB LPDDR5" in card and "512 GB SSD" in card
+                            for card in specs))
+        self.assertTrue(any("<dt>Weight</dt><dd>Unlisted</dd>" in card for card in specs))
         prefix = "Listed operating system · "
         operating_systems = [item.value.removeprefix(prefix) for item in self.app.caption
                              if item.value.startswith(prefix)]
@@ -54,12 +62,30 @@ class RecommenderAppTests(unittest.TestCase):
         self.assertIn("Not stated", operating_systems)
         self.assertFalse(any("operating system" in widget.label.lower() for widget in self.app.selectbox))
 
+    def test_theme_toggle_preserves_submitted_requirements_and_results(self):
+        self.submit_budget(500)
+        next(widget for widget in self.app.toggle if widget.label == "Dark mode").set_value(True).run()
+        self.assertFalse(self.app.exception)
+        self.assertTrue(any("No laptops meet this budget" in item.value for item in self.app.info))
+
+        self.submit_budget(700)
+        next(widget for widget in self.app.toggle if widget.label == "Dark mode").set_value(False).run()
+        self.assertFalse(self.app.exception)
+        self.assertTrue(any("Showing 4 of 4 eligible laptops" in item.value for item in self.app.caption))
+        photos = [element.proto.body for element in self.app.get("html")
+                  if element.proto.body.startswith('<div class="laptop-photo">')]
+        self.assertEqual(len(photos), 4)
+        self.assertTrue(all('<img src="https://' in photo and "retailer photo" in photo for photo in photos))
+
     def test_study_tab_reads_the_saved_benchmark(self):
         self.assertEqual([tab.label for tab in self.app.tabs], ["Find a laptop", "Study results"])
         metrics = {metric.label: metric.value for metric in self.app.metric}
         self.assertEqual(metrics["Public choices"], "13,421")
         self.assertEqual(metrics["Respondents"], "2,238")
-        self.assertIn("Logistic regression", self.app.dataframe[0].value["Method"].tolist())
+        self.assertTrue(any("choice models offline" in item.value for item in self.app.markdown))
+        self.assertTrue(any("Live recommendations use the verified Cambodian retailer catalogue" in item.value
+                            for item in self.app.markdown))
+        self.assertTrue(any("| Logistic regression |" in item.value for item in self.app.markdown))
 
 
 if __name__ == "__main__":

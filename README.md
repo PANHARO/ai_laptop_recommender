@@ -23,8 +23,15 @@ With the collection environment set up, start the recommender from the project f
 ```
 
 Open [Cambodia Laptop Finder](http://127.0.0.1:8502). **Find a laptop** uses the
-verified catalog snapshot and ranks up to five eligible laptops by the shopper’s
-preferences. **Study results** displays the saved public choice benchmark.
+verified Cambodian catalog snapshot. It filters by budget and required specs,
+then ranks up to five eligible laptops by the shopper’s weighted preferences.
+Cheaper offers appear first when scores tie. Cards show recorded specs and OS,
+with product photos linked to the dated retailer offers.
+
+**Study results** displays the saved results of a separate offline benchmark
+using public U.S. laptop choices. Local search reads the repository catalog and
+the shopper’s session preferences. See the
+[benchmark method and results](docs/PUBLIC_CHOICE_BENCHMARK.md).
 
 ## Setup and review
 
@@ -87,7 +94,7 @@ Forest and a small MLP on 13,421 public choices. Read the [method and results](d
 | `recommender_app.py` | Student laptop search, shortlist and public benchmark results |
 | `laptop_collection/` and `review_app.py` | Collection, verification and local review UI |
 | `laptop_pilot/` | Import, shared eligibility, rankers and student-grouped evaluation |
-| `data/` | Catalog CSVs, participant-free historical pilot snapshot and empty participant templates |
+| `data/` | Catalog CSVs, historical pilot snapshot, retailer photo links and empty participant templates |
 | `config/` | Schema, source access, proposal settings and pilot import/policy |
 | `scripts/` | Validation, offline review exports and preview generation |
 | `tests/` | Artificial fixtures and regression tests |
