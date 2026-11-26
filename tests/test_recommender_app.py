@@ -45,6 +45,15 @@ class RecommenderAppTests(unittest.TestCase):
         self.assertFalse(self.app.error)
         self.assertTrue(any("matches your RAM target" in item.value for item in self.app.caption))
 
+    def test_each_card_shows_the_recorded_operating_system_or_not_stated(self):
+        prefix = "Listed operating system · "
+        operating_systems = [item.value.removeprefix(prefix) for item in self.app.caption
+                             if item.value.startswith(prefix)]
+        self.assertEqual(len(operating_systems), 4)
+        self.assertIn("Windows 11 Home", operating_systems)
+        self.assertIn("Not stated", operating_systems)
+        self.assertFalse(any("operating system" in widget.label.lower() for widget in self.app.selectbox))
+
     def test_study_tab_reads_the_saved_benchmark(self):
         self.assertEqual([tab.label for tab in self.app.tabs], ["Find a laptop", "Study results"])
         metrics = {metric.label: metric.value for metric in self.app.metric}

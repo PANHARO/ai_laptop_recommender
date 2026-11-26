@@ -129,12 +129,14 @@ def show_laptop(card, profile, position):
     price = number(offer["price_usd"])
     amount_left = profile["budget_usd"] - price
     stock = offer["availability_text"] or "Availability unlisted"
+    delivered_os = (offer.get("delivered_os") or "").strip() or "Not stated"
     with st.container(border=True, key=f"laptop_{card['configuration_id']}"):
         st.markdown(f"### {position}. {hardware['model']}")
         st.markdown(f"**{dollars(price)}** · {offer['retailer']}")
         st.caption(f"Price observed {offer['observed_date']} · {stock}")
         st.write(f"{specification(hardware['ram_gb'], ' GB RAM')} · "
                  f"{specification(hardware['storage_gb'], ' GB storage')}")
+        st.caption(f"Listed operating system · {delivered_os}")
         st.caption("Meets your required specs. "
                    + (f"{dollars(amount_left)} under budget." if amount_left else "Exactly at your budget limit."))
         preference_matches = matches(profile, card)

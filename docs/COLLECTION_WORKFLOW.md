@@ -16,7 +16,7 @@ The first command installs the collector/reviewer dependencies. Collection reche
 
 Choose a candidate, click **Open laptop source**, and optionally **Open catalogue evidence**. Inspect the manufacturer SKU, shop SKU, actual delivered configuration, price, availability and explicit new-condition evidence. Use **Edit product fields** to correct the extraction. Preserve the original price notation and separate list/sale prices; an installment quote cannot become an outright purchase price.
 
-Complete the evidence boxes and four unchecked confirmations before approving. The source page may not state new condition or an exact part number; leave such a candidate for review or obtain documented retailer/manufacturer evidence. An ordinary retail page alone does not confirm new condition. A shop's BECKIE or LLS inventory number is not a manufacturer SKU.
+Complete the evidence boxes and four unchecked confirmations before approving. Keep a candidate in review if the evidence cannot establish its exact delivered configuration or new condition. A missing manufacturer part number can stay blank when the exact listing and complete delivered hardware establish the configuration. An ordinary retail page alone does not confirm new condition. A shop's BECKIE or LLS inventory number is not a manufacturer SKU.
 
 ## Review actions
 
