@@ -14,6 +14,18 @@ have ten eligible judgments. The separate exploratory comparison has seven
 students and only two held out; it does not establish a model advantage.
 Read [the results](reports/pilot_integration/RESULTS.md).
 
+## Run the student app
+
+With the collection environment set up, start the recommender from the project folder:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run recommender_app.py --server.port 8502
+```
+
+Open [Cambodia Laptop Finder](http://127.0.0.1:8502). **Find a laptop** uses the
+verified catalog snapshot and ranks up to five eligible laptops by the shopper’s
+preferences. **Study results** displays the saved public choice benchmark.
+
 ## Setup and review
 
 Use Python 3.11 or newer for collection. On Windows:
@@ -57,10 +69,22 @@ Use the printed dataset directory with `python -m laptop_pilot compare` in the
 pilot venv. The [pilot guide](docs/PILOT.md) covers the primary and exploratory
 runs, validation, historical source recovery and offline design preview.
 
+## Public laptop-choice benchmark
+
+Run the benchmark from the pilot environment:
+
+```powershell
+.\.venv-pilot\Scripts\python.exe -m laptop_pilot compare-public
+```
+
+The benchmark compares choosing the cheaper laptop, logistic regression, Random
+Forest and a small MLP on 13,421 public choices. Read the [method and results](docs/PUBLIC_CHOICE_BENCHMARK.md).
+
 ## Project files
 
 | Location | Purpose |
 |---|---|
+| `recommender_app.py` | Student laptop search, shortlist and public benchmark results |
 | `laptop_collection/` and `review_app.py` | Collection, verification and local review UI |
 | `laptop_pilot/` | Import, shared eligibility, rankers and student-grouped evaluation |
 | `data/` | Catalog CSVs, participant-free historical pilot snapshot and empty participant templates |

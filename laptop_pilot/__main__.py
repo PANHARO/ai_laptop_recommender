@@ -7,7 +7,7 @@ from .importer import DEFAULT_CATALOGUE, ROOT
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local ITM360 pilot import and evaluation")
+    parser = argparse.ArgumentParser(description="ITM360 pilot and public laptop-choice evaluation")
     commands = parser.add_subparsers(dest="command", required=True)
     inspect = commands.add_parser("inspect", help="Read ZIP README and inventory without printing participant records")
     inspect.add_argument("bundle", type=Path)
@@ -26,6 +26,8 @@ def main():
     compare = commands.add_parser("compare", help="Locked primary comparison; --exploratory explicitly permits the small secondary cohort")
     compare.add_argument("dataset", type=Path)
     compare.add_argument("--exploratory", action="store_true")
+    public = commands.add_parser("compare-public", help="Run the public laptop-choice benchmark")
+    public.add_argument("--input", type=Path, help="Use a local copy of the original IRW v5.0 CSV instead of downloading it")
     commands.add_parser("guard-index", help="Reject staged participant records and local artifacts")
     args = parser.parse_args()
     if args.command == "inspect":
@@ -51,6 +53,9 @@ def main():
         # Aggregate report only. Splits, histories and predictions remain private.
         print(json.dumps(report, indent=2))
         return 0 if report["status"] == "complete" else 2
+    elif args.command == "compare-public":
+        from .public_choices import evaluate
+        print(json.dumps(evaluate(args.input), indent=2))
     else:
         from .privacy import guard_index
         guard_index()

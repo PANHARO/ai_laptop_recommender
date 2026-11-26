@@ -1,0 +1,271 @@
+{
+  "dataset": "kantorowicz_2026_rights_computers",
+  "source": "https://itemresponsewarehouse.org/tables/kantorowicz_2026_rights_computers/",
+  "version": "IRW conjoint v5.0",
+  "csv_sha256": "bf61327ac1901f42bb25186321f5b33669697f7c496c6e360e198f6f94e86d5d",
+  "license": "CC0 1.0",
+  "respondents": 2238,
+  "pairs": 13421,
+  "equal_price_pairs": 4553,
+  "product_features": [
+    "attr_price",
+    "attr_brand",
+    "attr_processor",
+    "attr_ram",
+    "attr_storage_capacity"
+  ],
+  "secondary_contract_features": [
+    "attr_warranty",
+    "attr_conflict_resolution",
+    "attr_liability",
+    "attr_privacy"
+  ],
+  "seed": 42,
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "bootstrap_resamples": 2000,
+  "software": {
+    "numpy": "2.2.6",
+    "scikit_learn": "1.7.2"
+  },
+  "folds": [
+    {
+      "test_respondents": 448,
+      "test_pairs": 2688,
+      "selected": {
+        "logistic_regression": {
+          "settings": {
+            "C": 1.0
+          },
+          "inner_accuracy": 0.6575980620516165
+        },
+        "random_forest": {
+          "settings": {
+            "max_depth": 4
+          },
+          "inner_accuracy": 0.6537780676418522
+        },
+        "small_mlp": {
+          "settings": {
+            "alpha": 0.01
+          },
+          "inner_accuracy": 0.6541507500232927
+        },
+        "logistic_with_contract_terms": {
+          "settings": {
+            "C": 10.0
+          },
+          "inner_accuracy": 0.6838721699431659
+        }
+      }
+    },
+    {
+      "test_respondents": 448,
+      "test_pairs": 2687,
+      "selected": {
+        "logistic_regression": {
+          "settings": {
+            "C": 0.1
+          },
+          "inner_accuracy": 0.6501770076392771
+        },
+        "random_forest": {
+          "settings": {
+            "max_depth": 4
+          },
+          "inner_accuracy": 0.6450996832494876
+        },
+        "small_mlp": {
+          "settings": {
+            "alpha": 0.01
+          },
+          "inner_accuracy": 0.6483137693310974
+        },
+        "logistic_with_contract_terms": {
+          "settings": {
+            "C": 1.0
+          },
+          "inner_accuracy": 0.6728153530836594
+        }
+      }
+    },
+    {
+      "test_respondents": 448,
+      "test_pairs": 2686,
+      "selected": {
+        "logistic_regression": {
+          "settings": {
+            "C": 0.1
+          },
+          "inner_accuracy": 0.6545412203074057
+        },
+        "random_forest": {
+          "settings": {
+            "max_depth": 4
+          },
+          "inner_accuracy": 0.6486725663716815
+        },
+        "small_mlp": {
+          "settings": {
+            "alpha": 0.01
+          },
+          "inner_accuracy": 0.6549138332557056
+        },
+        "logistic_with_contract_terms": {
+          "settings": {
+            "C": 1.0
+          },
+          "inner_accuracy": 0.6788076385654401
+        }
+      }
+    },
+    {
+      "test_respondents": 447,
+      "test_pairs": 2682,
+      "selected": {
+        "logistic_regression": {
+          "settings": {
+            "C": 10.0
+          },
+          "inner_accuracy": 0.6488034267622683
+        },
+        "random_forest": {
+          "settings": {
+            "max_depth": 8
+          },
+          "inner_accuracy": 0.6508520346400969
+        },
+        "small_mlp": {
+          "settings": {
+            "alpha": 0.1
+          },
+          "inner_accuracy": 0.6476860042834528
+        },
+        "logistic_with_contract_terms": {
+          "settings": {
+            "C": 0.1
+          },
+          "inner_accuracy": 0.6781823261011267
+        }
+      }
+    },
+    {
+      "test_respondents": 447,
+      "test_pairs": 2678,
+      "selected": {
+        "logistic_regression": {
+          "settings": {
+            "C": 1.0
+          },
+          "inner_accuracy": 0.6550311830959694
+        },
+        "random_forest": {
+          "settings": {
+            "max_depth": 4
+          },
+          "inner_accuracy": 0.6516801638276086
+        },
+        "small_mlp": {
+          "settings": {
+            "alpha": 0.1
+          },
+          "inner_accuracy": 0.653821092804617
+        },
+        "logistic_with_contract_terms": {
+          "settings": {
+            "C": 0.1
+          },
+          "inner_accuracy": 0.6848180210369543
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "cheaper_laptop": {
+      "pairwise_accuracy": 0.6049102153341778,
+      "unequal_price_accuracy": 0.6587731168245377,
+      "equal_price_accuracy": 0.5,
+      "prediction_ties": 4553,
+      "log_loss": null
+    },
+    "logistic_regression": {
+      "pairwise_accuracy": 0.6523358915133001,
+      "unequal_price_accuracy": 0.6623815967523681,
+      "equal_price_accuracy": 0.6327696024599165,
+      "prediction_ties": 36,
+      "log_loss": 0.6292112184282255
+    },
+    "random_forest": {
+      "pairwise_accuracy": 0.6498398032933462,
+      "unequal_price_accuracy": 0.6628326567433469,
+      "equal_price_accuracy": 0.624533274763892,
+      "prediction_ties": 71,
+      "log_loss": 0.6409162262001297
+    },
+    "small_mlp": {
+      "pairwise_accuracy": 0.652037851128828,
+      "unequal_price_accuracy": 0.6633964817320703,
+      "equal_price_accuracy": 0.6299143421919613,
+      "prediction_ties": 36,
+      "log_loss": 0.6287048316871805
+    },
+    "logistic_with_contract_terms": {
+      "pairwise_accuracy": 0.6784889352507265,
+      "unequal_price_accuracy": 0.6806495263870095,
+      "equal_price_accuracy": 0.6742806940478805,
+      "prediction_ties": 0,
+      "log_loss": 0.6060610449527527
+    }
+  },
+  "paired_accuracy_differences": {
+    "logistic_regression_minus_cheaper_laptop": {
+      "accuracy_difference": 0.04742567617912227,
+      "interval_95": [
+        0.04019056913512219,
+        0.05481951846632227
+      ]
+    },
+    "random_forest_minus_cheaper_laptop": {
+      "accuracy_difference": 0.04492958795916847,
+      "interval_95": [
+        0.03906024360292538,
+        0.05088744054525671
+      ]
+    },
+    "small_mlp_minus_cheaper_laptop": {
+      "accuracy_difference": 0.04712763579465017,
+      "interval_95": [
+        0.0403950540966653,
+        0.053615571852503534
+      ]
+    },
+    "logistic_with_contract_terms_minus_cheaper_laptop": {
+      "accuracy_difference": 0.0735787199165487,
+      "interval_95": [
+        0.06608940084889549,
+        0.08180846300777722
+      ]
+    },
+    "random_forest_minus_logistic_regression": {
+      "accuracy_difference": -0.002496088219953804,
+      "interval_95": [
+        -0.0075298974417476955,
+        0.002495902250037252
+      ]
+    },
+    "small_mlp_minus_logistic_regression": {
+      "accuracy_difference": -0.000298040384472096,
+      "interval_95": [
+        -0.004399522541249837,
+        0.003575718647735972
+      ]
+    },
+    "logistic_with_contract_terms_minus_logistic_regression": {
+      "accuracy_difference": 0.026153043737426423,
+      "interval_95": [
+        0.018786097666971906,
+        0.03371092049399722
+      ]
+    }
+  }
+}
