@@ -14,6 +14,10 @@ have ten eligible judgments. The separate exploratory comparison has seven
 students and only two held out; it does not establish a model advantage.
 Read [the results](reports/pilot_integration/RESULTS.md).
 
+The [ITM 360 final report](reports/FINAL_REPORT.md) gives the original and
+completed sample counts, the rating procedure and safeguards, and the limits of
+the local and public evaluations.
+
 ## Run the student app
 
 With the collection environment set up, start the recommender from the project folder:
