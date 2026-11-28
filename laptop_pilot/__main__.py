@@ -28,6 +28,9 @@ def main():
     compare.add_argument("--exploratory", action="store_true")
     public = commands.add_parser("compare-public", help="Run the public laptop-choice benchmark")
     public.add_argument("--input", type=Path, help="Use a local copy of the original IRW v5.0 CSV instead of downloading it")
+    tiebreak = commands.add_parser("fit-public-tiebreaker", help="Fit the public model used by the optional app ranking mode")
+    tiebreak.add_argument("--input", type=Path, help="Use the pinned IRW v5.0 CSV from disk")
+    tiebreak.add_argument("--output", type=Path, help="Write the UTF-8 coefficient JSON to this path")
     commands.add_parser("guard-index", help="Reject staged participant records and local artifacts")
     args = parser.parse_args()
     if args.command == "inspect":
@@ -56,6 +59,13 @@ def main():
     elif args.command == "compare-public":
         from .public_choices import evaluate
         print(json.dumps(evaluate(args.input), indent=2))
+    elif args.command == "fit-public-tiebreaker":
+        from .public_choices import fit_public_tiebreaker
+        artifact = json.dumps(fit_public_tiebreaker(args.input), indent=2)
+        if args.output:
+            args.output.write_text(artifact + "\n", encoding="utf-8", newline="\n")
+        else:
+            print(artifact)
     else:
         from .privacy import guard_index
         guard_index()

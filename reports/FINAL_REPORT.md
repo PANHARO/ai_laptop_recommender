@@ -3,6 +3,7 @@
 The project delivered a constraint-based laptop finder for Cambodian university
 students and an offline benchmark of supervised laptop-choice prediction. The
 local app uses verified retailer listings and each shopper’s stated requirements.
+An optional public-study tie-breaker ranks equally matched offers with supported specs.
 The public experiment measures prediction of choices by U.S. adults. Local
 recommendation suitability remains a separate evaluation question.
 
@@ -85,12 +86,20 @@ accuracy on held-out respondents in the same U.S. experiment. See the
 
 Find a laptop first filters the Cambodian catalogue by budget and required
 hardware, then ranks eligible listings by weighted specification matching.
-Cheaper offers appear first when scores tie. Study results displays the saved
-public benchmark. With minimums of 16 GB RAM and 512 GB storage, a US$700 limit
-returned four offers in the verified snapshot and US$500 returned zero.
+By default, cheaper offers appear first when scores tie. The optional public-study
+mode uses a separate logistic model trained on RAM, storage and processor vendor.
+Only offers with supported levels and tied local preference scores can trade
+places. Unsupported offers keep their position. The reduced model scored **59.44%**
+in five respondent-grouped folds on the U.S. experiment, below the 60.49%
+cheaper-laptop baseline. It was then refit on all 13,421 pairs. Its local
+suitability remains unvalidated.
+
+Study results displays both public evaluations. With minimums of 16 GB RAM and
+512 GB storage, a US$700 limit returned four offers in either mode. Three had
+supported specs and two changed position with the tie-breaker. US$500 returned zero.
 Those checks demonstrate constraint handling on the tested inputs. The app
 shows dated prices and retailer availability as recorded.
 
-The [repository instructions](../README.md#run-the-student-app) reproduce the
+The [repository instructions](../README.md#run-the-app) reproduce the
 app and benchmark. Participant-level files and individual ratings remain in
 private storage.

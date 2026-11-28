@@ -1,8 +1,6 @@
-# Local collection state
+# Retired local collection state
 
-The collector creates `collection.sqlite3`, `evidence/`, `runs/` and recoverable
-review transactions here. These files are ignored by Git. Back up this directory
-together with `data/` while the local app is stopped. Do not delete an unfinished
-`pending_transaction.json`: the next reviewer startup recovers it under a lock.
-
-Only explicit human review writes canonical CSV rows. A collector never does.
+This ignored directory can contain the completed review's local database and
+listing evidence. The app uses the tracked verified snapshot in `data/`.
+The previous review tools are available in the
+[pre-submission repository snapshot](https://github.com/PANHARO/ai_laptop_recommender/tree/f7333c193d78adf248e052f1a7e6e4d7fd73d523).

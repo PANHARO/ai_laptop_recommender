@@ -4,10 +4,10 @@ This experiment predicts which of two hypothetical laptops a respondent chose. T
 
 ## Run the benchmark
 
-Install `requirements-pilot.txt` in the Python 3.12 pilot environment as described in the README, then run from the repository root.
+Install `requirements-research.txt` as described in the README, then run from the repository root.
 
 ```powershell
-.\.venv-pilot\Scripts\python.exe -m laptop_pilot compare-public
+.\.venv\Scripts\python.exe -m laptop_pilot compare-public
 ```
 
 The command downloads the original IRW conjoint v5.0 CSV into memory and prints aggregate JSON. For an offline run, follow the dataset page’s **Download CSV** link and pass the original file with `--input path/to/download.csv`. The checksum verifies the exact CSV version before training. The run uses no student files, saves no respondent-level output and leaves the catalog and pilot untouched.
@@ -32,4 +32,28 @@ Pairwise accuracy gives one point for the correct choice and half a point for a 
 
 Logistic regression improved on choosing the cheaper laptop by **4.74 percentage points** (95% interval 4.02 to 5.48). Much of that gain came from the 4,553 equal-price pairs. The intervals for the forest and MLP versus logistic regression both include zero. Adding contract terms improved logistic regression by 2.62 points (95% interval 1.88 to 3.37). The [aggregate run report](../reports/public_choice_benchmark.json) includes fold-specific settings and the remaining comparisons.
 
-The app’s **Study results** tab reads the aggregate JSON above. The **Find a laptop** tab loads the verified Cambodian catalog and uses local offer prices, the shopper’s budget and hardware requirements, and weighted specification matching. Ties are broken by price and then configuration ID. The benchmark measures choice prediction in the U.S. experiment. Cambodian student preference validation remains a separate research question.
+The app’s **Study results** tab reads the aggregate JSON above. **Find a laptop**
+filters verified Cambodian offers and ranks them by the shopper’s weighted
+preferences. Its default breaks ties by price and configuration ID.
+
+## Public-study tie-breaker
+
+The optional tie-breaker uses a separate, reduced pairwise logistic regression
+with RAM, storage and processor vendor. It fits differences of one-hot
+attribute indicators with no intercept and fixed C = 1. Five respondent-grouped
+folds gave **59.44%** pairwise accuracy with half credit for ties. The
+cheaper-laptop baseline reached 60.49% on the same public choices. The checked-in
+[coefficient JSON](../data/public_choice_tiebreaker.json) is a refit on all
+13,421 choices and contains the input checksum and training settings.
+
+Within each group of offers with an equal local preference score, the app
+sorts only offers with all three supported levels by their fitted utility.
+They occupy the original supported positions. Unsupported offers keep their
+original positions and equal public utilities retain the default order.
+Recommendation suitability for Cambodian students remains untested.
+
+```powershell
+.\.venv\Scripts\python.exe -m laptop_pilot fit-public-tiebreaker --output data/public_choice_tiebreaker.json
+```
+
+Use `--input PATH_TO_CSV` to reproduce the fit from the pinned release offline.

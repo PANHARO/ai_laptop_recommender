@@ -1,7 +1,6 @@
 # Pilot import and evaluation
 
-Run commands from the repository root. Use Python 3.12 for TensorFlow;
-the collector's Python 3.14 environment can remain separate.
+Run commands from the repository root. Use Python 3.12 for TensorFlow.
 
 ```powershell
 py -3.12 -m venv .venv-pilot
@@ -68,9 +67,5 @@ git config --local core.hooksPath .githooks
 python -m laptop_pilot guard-index
 ```
 
-For the historical, offline design preview, open `START_PILOT_PREVIEW.cmd`.
-It creates no research records. Rebuild it, if needed, with the collection venv:
-
-```powershell
-.\.venv\Scripts\python -m scripts.prepare_pilot_preview --output reports/pilot_2026-10-29/preview
-```
+The retired review tools and form preview are preserved in the
+[pre-submission repository snapshot](https://github.com/PANHARO/ai_laptop_recommender/tree/f7333c193d78adf248e052f1a7e6e4d7fd73d523).

@@ -87,6 +87,29 @@ class RecommenderAppTests(unittest.TestCase):
                             for item in self.app.markdown))
         self.assertTrue(any("| Logistic regression |" in item.value for item in self.app.markdown))
 
+    def test_public_study_reorders_only_supported_ties(self):
+        def card_titles():
+            return [item.value.split(". ", 1)[1] for item in self.app.markdown if item.value.startswith("### ")]
+
+        local = card_titles()
+        self.assertEqual(len(local), 4)
+        mode = next(widget for widget in self.app.checkbox if widget.label == "Use the public study as a tie-breaker")
+        mode.check()
+        self.submit_budget(700)
+        public = card_titles()
+        self.assertEqual(public, [local[1], local[0], local[2], local[3]])
+        self.assertTrue(any("3 of 4 eligible offers" in item.value and "2 changed position" in item.value
+                            for item in self.app.caption))
+
+        next(widget for widget in self.app.slider if widget.label == "Save money").set_value(5)
+        self.submit_budget(700)
+        self.assertEqual(card_titles(), local)
+        self.assertTrue(any("0 changed position" in item.value for item in self.app.caption))
+
+        self.submit_budget(500)
+        self.assertFalse(card_titles())
+        self.assertTrue(any("No laptops meet this budget" in item.value for item in self.app.info))
+
 
 if __name__ == "__main__":
     unittest.main()

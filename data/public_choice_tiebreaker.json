@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "dataset": "kantorowicz_2026_rights_computers",
+  "source": "https://itemresponsewarehouse.org/tables/kantorowicz_2026_rights_computers/",
+  "csv_sha256": "bf61327ac1901f42bb25186321f5b33669697f7c496c6e360e198f6f94e86d5d",
+  "license": "CC0 1.0",
+  "pairs": 13421,
+  "respondents": 2238,
+  "seed": 42,
+  "outer_folds": 5,
+  "pairwise_accuracy": 0.5944042917815364,
+  "method": "Pairwise logistic regression",
+  "settings": {
+    "fit_intercept": false,
+    "C": 1.0
+  },
+  "software": {
+    "numpy": "2.2.6",
+    "scikit_learn": "1.7.2"
+  },
+  "weights": {
+    "attr_ram": {
+      "4 GB": -0.33623120182600597,
+      "10 GB": 0.05056202796644218,
+      "16 GB": 0.28566917385956236
+    },
+    "attr_storage_capacity": {
+      "128 GB": -0.24909765722949662,
+      "256 GB": 0.01224976111685894,
+      "512 GB": 0.23684789611264132
+    },
+    "attr_processor": {
+      "AMD": -0.0455958863657886,
+      "Intel": 0.08690670745912286,
+      "Qualcomm snapdragon": -0.0413108210933338
+    }
+  }
+}

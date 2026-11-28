@@ -1,0 +1,1 @@
+"""Cambodia Laptop Finder application."""
