@@ -1,3 +1,5 @@
+"""Verify Streamlit search, retailer cards and public-study results."""
+
 from pathlib import Path
 import unittest
 

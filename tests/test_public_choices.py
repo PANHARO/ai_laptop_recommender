@@ -1,3 +1,5 @@
+"""Test pair parsing, feature symmetry and respondent-grouped evaluation."""
+
 import csv
 import io
 import unittest

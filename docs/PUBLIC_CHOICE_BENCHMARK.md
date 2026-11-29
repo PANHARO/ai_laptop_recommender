@@ -7,10 +7,10 @@ This experiment predicts which of two hypothetical laptops a respondent chose. T
 Install `requirements-research.txt` as described in the README, then run from the repository root.
 
 ```powershell
-.\.venv\Scripts\python.exe -m laptop_pilot compare-public
+.\.venv\Scripts\python.exe -m scripts.evaluate_public_models
 ```
 
-The command downloads the original IRW conjoint v5.0 CSV into memory and prints aggregate JSON. For an offline run, follow the dataset page’s **Download CSV** link and pass the original file with `--input path/to/download.csv`. The checksum verifies the exact CSV version before training. The run uses no student files, saves no respondent-level output and leaves the catalog and pilot untouched.
+The command downloads the original IRW conjoint v5.0 CSV into memory and prints aggregate JSON. For an offline run, follow the dataset page’s **Download CSV** link and pass the original file with `--input path/to/download.csv`. The checksum verifies the exact CSV version before training. Add `--history PATH_TO_TEXT_FILE` to export fold metrics and MLP training loss. The [saved history](../ITM%20360%20Public%20Model%20Training%20History.txt) records the submitted experiment.
 
 ## Method
 
@@ -53,7 +53,7 @@ original positions and equal public utilities retain the default order.
 Recommendation suitability for Cambodian students remains untested.
 
 ```powershell
-.\.venv\Scripts\python.exe -m laptop_pilot fit-public-tiebreaker --output data/public_choice_tiebreaker.json
+.\.venv\Scripts\python.exe -m scripts.train_public_model --output data/public_choice_tiebreaker.json
 ```
 
 Use `--input PATH_TO_CSV` to reproduce the fit from the pinned release offline.

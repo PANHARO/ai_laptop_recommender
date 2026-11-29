@@ -1,3 +1,5 @@
+"""Command-line entry point for catalogue, pilot and public-study tasks."""
+
 import argparse
 import json
 import sys

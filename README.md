@@ -1,21 +1,18 @@
 # Cambodia Laptop Finder
 
-An ITM 360 project for Cambodian university students. The Streamlit app searches
-51 verified laptop configurations using dated offers from Cambodian retailers.
-The [final report](reports/FINAL_REPORT.md) explains the pilot, public benchmark,
-optional ranking mode and limitations.
+An ITM 360 project for Cambodian university students. The Streamlit app filters
+51 verified laptop configurations by budget and required specs, then ranks the
+eligible offers by weighted preference matching.
 
-## Submission source files
+## Review the submission
 
-| File | Purpose |
+| Task | Where to start |
 |---|---|
-| `scripts/train_public_model.py` | Fit and export the three-attribute model used by the app |
-| `scripts/evaluate_public_models.py` | Evaluate the benchmark models on held-out public choices |
-| `scripts/record_public_training_history.py` | Replay selected fits, check accuracy, and export fold metrics and MLP training curves |
-
-The code snapshot is based on
-[commit `7c304e7`](https://github.com/PANHARO/ai_laptop_recommender/tree/7c304e7bce80c90809bfa923520b68dca293a8ee).
-The submission adds these command-line entry points and the aggregate history.
+| Run and demonstrate the recommender | [App setup and demo](#run-the-app) |
+| Understand the methods and data | [Project methods](#project-methods) and [public benchmark method](docs/PUBLIC_CHOICE_BENCHMARK.md) |
+| Inspect the training and evaluation code | [Training script](scripts/train_public_model.py), [evaluation script](scripts/evaluate_public_models.py) and [implementation](laptop_pilot/public_choices.py) |
+| Review the experiment results | [Final report](reports/FINAL_REPORT.md), [training history](ITM%20360%20Public%20Model%20Training%20History.txt) and [benchmark JSON](reports/public_choice_benchmark.json) |
+| Find any file or folder | [Repository file guide](docs/REPOSITORY_GUIDE.md) |
 
 ## Run the app
 
@@ -38,6 +35,25 @@ equally matched offers with supported RAM, storage and processor categories.
 The app shows how many offers were supported and how many moved. **Study
 results** explains what the public experiment measured.
 
+To reproduce the demo, use a **US$700** budget with **16 GB RAM** and
+**512 GB storage**. Four offers qualify. Enable the tie-breaker and search again
+to see the top two swap. A **US$500** budget with the same requirements returns
+an empty shortlist and shows the lowest recorded offer meeting the hardware
+requirements.
+
+## Project methods
+
+| Component | Data and method |
+|---|---|
+| Local recommender | [Verified retailer snapshot](data/pilot_catalogue.json). Hard budget and hardware filters, followed by a weighted preference score. The default order breaks ties by lower price and then configuration ID. |
+| Public benchmark | [IRW laptop-choice experiment](https://itemresponsewarehouse.org/tables/kantorowicz_2026_rights_computers/), with 13,421 pairs from 2,238 U.S. adults. Compares the cheaper-laptop rule, logistic regression, Random Forest and a small MLP on respondent-grouped folds. |
+| Optional tie-breaker | [Reduced logistic model](data/public_choice_tiebreaker.json) trained on public RAM, storage and processor-vendor levels. It can reorder eligible offers with equal local scores and supported specs. |
+
+In the public benchmark, logistic regression achieved **65.23%** pairwise
+accuracy and the cheaper-laptop rule achieved **60.49%**. The reduced model
+scored **59.44%**, so the app keeps its tie-breaker optional. Local
+recommendation suitability remains unvalidated.
+
 ## Reproduce the public analyses
 
 ```powershell
@@ -55,24 +71,12 @@ outer and three inner folds. The app ships with the aggregate benchmark and
 fitted coefficient JSON. See the
 [benchmark method and results](docs/PUBLIC_CHOICE_BENCHMARK.md).
 
-## Repository guide
-
-| Location | Contents |
-|---|---|
-| `recommender_app.py` | Streamlit entry point |
-| `laptop_finder/` | Search form, ranking orchestration, offer cards, study tab and theme |
-| `laptop_pilot/` | Shared eligibility, catalogue validation and reproducible research commands |
-| `data/` | Verified catalogue, recorded offers, image links and public model coefficients |
-| `docs/` and `reports/` | Methodology, final report and aggregate results |
-| `scripts/` and `tests/` | Data validation and automated checks |
-
-The full catalogue has 51 verified configurations and 60 dated offers. The app
-uses one recorded offer per configuration. See the
-[data dictionary](docs/DATA_DICTIONARY.md) and
-[exact survey-card links](reports/pilot_integration/card_offer_links.csv).
-
-The archived [pilot reproduction guide](docs/PILOT.md) covers the historical
-local analysis. Participant data stays in local private storage.
+The evaluation script prints aggregate JSON. The training script writes
+`data/public_choice_tiebreaker.json` by default. The
+[history script](scripts/record_public_training_history.py) replays the selected
+folds and writes metrics and MLP loss by iteration to the file named by
+`--output`. See the [file guide](docs/REPOSITORY_GUIDE.md) for the full map and
+the [pilot guide](docs/PILOT.md) for historical local reproduction.
 
 ## Verify the submission
 
