@@ -5,6 +5,18 @@ An ITM 360 project for Cambodian university students. The Streamlit app searches
 The [final report](reports/FINAL_REPORT.md) explains the pilot, public benchmark,
 optional ranking mode and limitations.
 
+## Submission source files
+
+| File | Purpose |
+|---|---|
+| `scripts/train_public_model.py` | Fit and export the three-attribute model used by the app |
+| `scripts/evaluate_public_models.py` | Evaluate the benchmark models on held-out public choices |
+| `scripts/record_public_training_history.py` | Replay selected fits, check accuracy, and export fold metrics and MLP training curves |
+
+The code snapshot is based on
+[commit `7c304e7`](https://github.com/PANHARO/ai_laptop_recommender/tree/7c304e7bce80c90809bfa923520b68dca293a8ee).
+The submission adds these command-line entry points and the aggregate history.
+
 ## Run the app
 
 From the repository root, using Python 3.12 on Windows:
@@ -30,13 +42,17 @@ results** explains what the public experiment measured.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-research.txt
-.\.venv\Scripts\python.exe -m laptop_pilot compare-public
-.\.venv\Scripts\python.exe -m laptop_pilot fit-public-tiebreaker --output data/public_choice_tiebreaker.json
+.\.venv\Scripts\python.exe -m scripts.evaluate_public_models
+.\.venv\Scripts\python.exe -m scripts.train_public_model
+.\.venv\Scripts\python.exe -m scripts.record_public_training_history --output "ITM 360 Public Model Training History.txt"
 ```
 
-Both commands check the pinned source checksum. Pass `--input PATH_TO_CSV` to
-use an offline copy of the original CSV. The app ships with the aggregate
-benchmark and fitted coefficient JSON. See the
+The [public choice dataset](https://itemresponsewarehouse.org/tables/kantorowicz_2026_rights_computers/)
+is downloaded from its pinned release and checked by checksum. Pass
+`--input PATH_TO_CSV` to use an offline copy of the original CSV. The benchmark
+forms training, validation and test splits by respondent at run time using five
+outer and three inner folds. The app ships with the aggregate benchmark and
+fitted coefficient JSON. See the
 [benchmark method and results](docs/PUBLIC_CHOICE_BENCHMARK.md).
 
 ## Repository guide

@@ -1,0 +1,178 @@
+ITM 360 CAMBODIA LAPTOP FINDER
+PUBLIC MODEL TRAINING HISTORY
+
+Source: https://itemresponsewarehouse.org/tables/kantorowicz_2026_rights_computers/
+CSV SHA-256: bf61327ac1901f42bb25186321f5b33669697f7c496c6e360e198f6f94e86d5d
+Rows used: 13,421 pairs from 2,238 respondents
+Runtime: NumPy 2.2.6, scikit-learn 1.7.2, seed 42
+Five respondent-grouped outer folds. Three inner folds selected benchmark settings.
+This history replays the selected outer-fold fits and checks their pooled accuracy.
+Accuracy gives ties half credit. Log loss is calculated on original pair orientations.
+Inner acc is the measured validation accuracy used to choose each benchmark setting.
+The app tie-breaker fixes C=1 and is refit on all pairs for use in Streamlit.
+
+Model              Setting      Train acc Train loss  Inner acc  Test acc Test loss
+
+Fold 1: 10,733 train pairs, 2,688 test pairs, 448 held-out respondents
+Logistic           C=1             0.6569     0.6260     0.6576    0.6373    0.6364
+Random Forest      max_depth=4     0.6572     0.6402     0.6538    0.6369    0.6460
+Small MLP          alpha=0.01      0.6680     0.6108     0.6542    0.6347    0.6399
+Logistic + terms   C=10            0.6851     0.6027     0.6839    0.6730    0.6104
+App tie-breaker    C=1             0.5996     0.6660      fixed    0.5865    0.6740
+
+Fold 2: 10,734 train pairs, 2,687 test pairs, 448 held-out respondents
+Logistic           C=0.1           0.6505     0.6304     0.6502    0.6613    0.6190
+Random Forest      max_depth=4     0.6482     0.6442     0.6451    0.6665    0.6388
+Small MLP          alpha=0.01      0.6616     0.6193     0.6483    0.6658    0.6170
+Logistic + terms   C=1             0.6772     0.6070     0.6728    0.6930    0.5936
+App tie-breaker    C=1             0.5985     0.6680      fixed    0.5930    0.6656
+
+Fold 3: 10,735 train pairs, 2,686 test pairs, 448 held-out respondents
+Logistic           C=0.1           0.6553     0.6273     0.6545    0.6536    0.6318
+Random Forest      max_depth=4     0.6509     0.6416     0.6487    0.6452    0.6458
+Small MLP          alpha=0.01      0.6639     0.6166     0.6549    0.6506    0.6338
+Logistic + terms   C=1             0.6834     0.6036     0.6788    0.6787    0.6072
+App tie-breaker    C=1             0.5938     0.6693      fixed    0.6078    0.6609
+
+Fold 4: 10,739 train pairs, 2,682 test pairs, 447 held-out respondents
+Logistic           C=10            0.6495     0.6292     0.6488    0.6676    0.6237
+Random Forest      max_depth=8     0.6696     0.6152     0.6509    0.6594    0.6271
+Small MLP          alpha=0.1       0.6572     0.6222     0.6477    0.6635    0.6208
+Logistic + terms   C=0.1           0.6827     0.6047     0.6782    0.6820    0.6021
+App tie-breaker    C=1             0.5952     0.6685      fixed    0.6023    0.6641
+
+Fold 5: 10,743 train pairs, 2,678 test pairs, 447 held-out respondents
+Logistic           C=1             0.6561     0.6263     0.6550    0.6419    0.6352
+Random Forest      max_depth=4     0.6552     0.6401     0.6517    0.6412    0.6470
+Small MLP          alpha=0.1       0.6620     0.6195     0.6538    0.6456    0.6320
+Logistic + terms   C=0.1           0.6859     0.6012     0.6848    0.6658    0.6169
+App tie-breaker    C=1             0.6006     0.6655      fixed    0.5823    0.6759
+
+POOLED OUT-OF-FOLD RESULTS
+Cheaper laptop      60.4910% (rule without training)
+Logistic           65.2336%  log loss 0.629211
+Random Forest      64.9840%  log loss 0.640916
+Small MLP          65.2038%  log loss 0.628705
+Logistic + terms   67.8489%  log loss 0.606061
+App tie-breaker    59.4404%  log loss 0.668086
+
+MLP PER-ITERATION TRAINING OBJECTIVE
+The MLP monitors its training objective. Validation accuracy is recorded by inner fold selection above.
+
+Fold 1, alpha=0.01, 25 iterations
+iteration,training_objective
+1,0.644779033
+2,0.630178018
+3,0.627948689
+4,0.626521773
+5,0.625497108
+6,0.624556900
+7,0.623625948
+8,0.623239542
+9,0.622515327
+10,0.621770435
+11,0.621625140
+12,0.620594006
+13,0.620699827
+14,0.620001957
+15,0.619435328
+16,0.619026940
+17,0.618844443
+18,0.618165119
+19,0.617785474
+20,0.617312952
+21,0.617327163
+22,0.617371696
+23,0.616606399
+24,0.616214683
+25,0.615808863
+
+Fold 2, alpha=0.01, 18 iterations
+iteration,training_objective
+1,0.648083645
+2,0.634460352
+3,0.632562068
+4,0.631322744
+5,0.630261854
+6,0.629501791
+7,0.628733013
+8,0.628436871
+9,0.627622818
+10,0.626977152
+11,0.626520925
+12,0.626289607
+13,0.625686078
+14,0.625532417
+15,0.624701259
+16,0.624678382
+17,0.624620841
+18,0.624382424
+
+Fold 3, alpha=0.01, 18 iterations
+iteration,training_objective
+1,0.647217328
+2,0.631586126
+3,0.629351713
+4,0.628224893
+5,0.627162977
+6,0.626804154
+7,0.626055777
+8,0.625559294
+9,0.625081544
+10,0.624593689
+11,0.623801622
+12,0.623599114
+13,0.622992705
+14,0.622409636
+15,0.622390277
+16,0.621980526
+17,0.621522803
+18,0.620917603
+
+Fold 4, alpha=0.1, 22 iterations
+iteration,training_objective
+1,0.664444864
+2,0.646836700
+3,0.643737632
+4,0.641878266
+5,0.640321044
+6,0.639094423
+7,0.638038282
+8,0.637478742
+9,0.636403425
+10,0.635773159
+11,0.635237965
+12,0.634698041
+13,0.634030477
+14,0.633834771
+15,0.633130855
+16,0.633199597
+17,0.632671849
+18,0.632274968
+19,0.631822837
+20,0.631884333
+21,0.631403761
+22,0.631019980
+
+Fold 5, alpha=0.1, 20 iterations
+iteration,training_objective
+1,0.661443148
+2,0.643883039
+3,0.640491046
+4,0.638950561
+5,0.637874982
+6,0.636253686
+7,0.635098602
+8,0.634251482
+9,0.633845244
+10,0.632961552
+11,0.632594983
+12,0.632117740
+13,0.631728129
+14,0.631005687
+15,0.630582002
+16,0.630302634
+17,0.629978208
+18,0.629572678
+19,0.629468478
+20,0.629175212
