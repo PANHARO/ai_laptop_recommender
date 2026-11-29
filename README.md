@@ -10,7 +10,7 @@ eligible offers by weighted preference matching.
 |---|---|
 | Run and demonstrate the recommender | [App setup and demo](#run-the-app) |
 | Understand the methods and data | [Project methods](#project-methods) and [public benchmark method](docs/PUBLIC_CHOICE_BENCHMARK.md) |
-| Inspect the training and evaluation code | [Training script](scripts/train_public_model.py), [evaluation script](scripts/evaluate_public_models.py) and [implementation](laptop_pilot/public_choices.py) |
+| Trace the public model pipeline | [Preprocessing](public_benchmark/preprocessing.py), [feature extraction](public_benchmark/features.py), [model fitting](public_benchmark/models.py), [app-model training](public_benchmark/training.py), [evaluation](public_benchmark/evaluation.py), and [tests](tests/test_public_choices.py) |
 | Review the experiment results | [Final report](reports/FINAL_REPORT.md), [training history](ITM%20360%20Public%20Model%20Training%20History.txt) and [benchmark JSON](reports/public_choice_benchmark.json) |
 | Find any file or folder | [Repository file guide](docs/REPOSITORY_GUIDE.md) |
 

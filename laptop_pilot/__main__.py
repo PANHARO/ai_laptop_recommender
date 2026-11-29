@@ -59,10 +59,10 @@ def main():
         print(json.dumps(report, indent=2))
         return 0 if report["status"] == "complete" else 2
     elif args.command == "compare-public":
-        from .public_choices import evaluate
+        from public_benchmark.evaluation import evaluate
         print(json.dumps(evaluate(args.input), indent=2))
     elif args.command == "fit-public-tiebreaker":
-        from .public_choices import fit_public_tiebreaker
+        from public_benchmark.training import fit_public_tiebreaker
         artifact = json.dumps(fit_public_tiebreaker(args.input), indent=2)
         if args.output:
             args.output.write_text(artifact + "\n", encoding="utf-8", newline="\n")

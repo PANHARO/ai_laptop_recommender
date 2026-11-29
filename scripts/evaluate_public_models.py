@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from laptop_pilot.public_choices import evaluate
+from public_benchmark.evaluation import evaluate
 from scripts.record_public_training_history import training_history
 
 

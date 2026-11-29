@@ -8,7 +8,8 @@ evidence behind a result. The [project README](../README.md) has the run command
 | Folder | Responsibility |
 |---|---|
 | [`laptop_finder/`](#streamlit-application) | User interface, search flow and optional public-model ranking |
-| [`laptop_pilot/`](#ranking-and-research-library) | Shared ranking rules, public choice models and historical pilot analysis |
+| [`public_benchmark/`](#public-model-pipeline) | Public CSV preprocessing, feature extraction, model fitting, training and evaluation |
+| [`laptop_pilot/`](#ranking-and-pilot-library) | Shared ranking rules and historical pilot analysis |
 | [`scripts/`](#training-evaluation-and-validation-commands) | Training, evaluation, history and validation commands |
 | [`data/`](#catalogue-data-and-model-artifacts) | Verified retailer facts, app snapshot, trained coefficients and empty pilot templates |
 | [`config/`](#schema-and-historical-configuration) | Validation schema and pilot reproduction settings |
@@ -51,14 +52,27 @@ See [the public benchmark method](PUBLIC_CHOICE_BENCHMARK.md) for the model
 settings and [the saved training history](../ITM%20360%20Public%20Model%20Training%20History.txt)
 for the measured results.
 
-## Ranking and research library
+## Public model pipeline
+
+| File | What it does |
+|---|---|
+| [`public_benchmark/preprocessing.py`](../public_benchmark/preprocessing.py) | Reads the pinned IRW CSV, checks the SHA-256 checksum and validates two alternatives with exactly one selected laptop per task. |
+| [`public_benchmark/features.py`](../public_benchmark/features.py) | Builds the difference between each pair's attribute indicators. Fits the encoder on training rows and uses it to transform held-out rows. |
+| [`public_benchmark/models.py`](../public_benchmark/models.py) | Defines the logistic regression, Random Forest and small MLP estimators, fits them and predicts which laptop is chosen. |
+| [`public_benchmark/training.py`](../public_benchmark/training.py) | Evaluates the reduced logistic tie-breaker on held-out respondents, then refits on all public pairs and exports coefficients for the app. |
+| [`public_benchmark/evaluation.py`](../public_benchmark/evaluation.py) | Runs the cheaper-laptop baseline and nested respondent-grouped cross-validation. Reports held-out accuracy, log loss and confidence intervals. |
+
+Execute the pipeline through the commands in [`scripts/`](#training-evaluation-and-validation-commands).
+The saved benchmark report and coefficient JSON let the website run without retraining.
+
+## Ranking and pilot library
 
 | File | Method and role |
 |---|---|
 | [`laptop_pilot/__init__.py`](../laptop_pilot/__init__.py) | Defines the shared ranking and research package. |
 | [`laptop_pilot/__main__.py`](../laptop_pilot/__main__.py) | Dispatches `python -m laptop_pilot` commands for public fitting and evaluation, historical pilot reproduction and privacy checks. |
 | [`laptop_pilot/ranking.py`](../laptop_pilot/ranking.py) | Implements `eligibility()` for budget and hardware, `content_score()` for weighted preference matching and `rank()` for the deterministic order. Also computes pilot NDCG@5 and student weights. |
-| [`laptop_pilot/public_choices.py`](../laptop_pilot/public_choices.py) | Verifies and parses the public dataset, encodes attribute differences, runs respondent-grouped nested cross-validation and fits the reduced tie-breaker. Reports pairwise accuracy, log loss and paired bootstrap intervals. |
+| [`laptop_pilot/public_choices.py`](../laptop_pilot/public_choices.py) | Keeps the original public benchmark import path available. The implementation lives in [`public_benchmark/`](#public-model-pipeline). |
 | [`laptop_pilot/catalogue.py`](../laptop_pilot/catalogue.py) | Validates the app snapshot and reconstructs exact links between dated survey cards, retailer offers and hardware configurations from checked source exports. |
 | [`laptop_pilot/importer.py`](../laptop_pilot/importer.py) | Reads the historical survey ZIP, maps genuine responses to exact cards, validates profiles and writes normalized records to private local storage. |
 | [`laptop_pilot/baseline.py`](../laptop_pilot/baseline.py) | Reproduces the historical budget-only ascending-price baseline and its original student NDCG@5 rules. |

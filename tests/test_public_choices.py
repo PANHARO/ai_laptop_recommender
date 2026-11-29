@@ -8,10 +8,12 @@ try:
     import numpy as np
     from sklearn.feature_extraction import DictVectorizer
 except ImportError:
-    raise unittest.SkipTest("Install requirements-pilot.txt to run the public-choice tests")
+    raise unittest.SkipTest("Install requirements-research.txt to run the public-choice tests")
 
-from laptop_pilot.public_choices import (ALL_FIELDS, ChoicePair, choice_credit, differences,
-                                         grouped_splits, parse_pairs, predict)
+from public_benchmark.evaluation import choice_credit, grouped_splits
+from public_benchmark.features import differences
+from public_benchmark.models import predict
+from public_benchmark.preprocessing import ALL_FIELDS, ChoicePair, parse_pairs
 
 
 def export(rows):

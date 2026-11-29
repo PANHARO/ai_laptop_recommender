@@ -7,11 +7,13 @@ from pathlib import Path
 import numpy as np
 import sklearn
 from sklearn.metrics import log_loss
-from sklearn.neural_network import MLPClassifier
 from threadpoolctl import threadpool_limits
 
-from laptop_pilot import public_choices as benchmark
 from laptop_finder.public_transfer import FIELDS as TRANSFER_FIELDS
+from public_benchmark.evaluation import OUTER_FOLDS, choice_credit, grouped_splits
+from public_benchmark.features import differences, encoded_fold
+from public_benchmark.models import SEED, choice_probabilities, fit_model, predict
+from public_benchmark.preprocessing import ALL_FIELDS, CSV_SHA256, PRODUCT_FIELDS, SOURCE, parse_pairs, read_source
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_LABELS = {
@@ -23,34 +25,23 @@ MODEL_LABELS = {
 }
 
 
-def mlp_predictions(settings, train_x, train_y, sample_x):
-    # Match the benchmark's fixed architecture and two-orientation evaluation.
-    model = MLPClassifier(hidden_layer_sizes=(32, 16), max_iter=150, batch_size=128,
-                          tol=0.001, n_iter_no_change=12, random_state=benchmark.SEED,
-                          **settings)
-    model.fit(np.concatenate((train_x, -train_x)), np.concatenate((train_y, 1 - train_y)))
-    forward = model.predict_proba(sample_x)[:, 1]
-    reverse = model.predict_proba(-sample_x)[:, 1]
-    return (forward + 1 - reverse) / 2, model.loss_curve_
-
-
 def training_history(report, path):
-    pairs = benchmark.parse_pairs(benchmark.read_source(path))
+    pairs = parse_pairs(read_source(path))
     labels = np.array([int(pair.left["choice"]) for pair in pairs])
     groups = np.array([pair.respondent for pair in pairs])
     features = {
-        "product": [benchmark.differences(pair, benchmark.PRODUCT_FIELDS) for pair in pairs],
-        "contract": [benchmark.differences(pair, benchmark.ALL_FIELDS) for pair in pairs],
-        "transfer": [benchmark.differences(pair, TRANSFER_FIELDS) for pair in pairs],
+        "product": [differences(pair, PRODUCT_FIELDS) for pair in pairs],
+        "contract": [differences(pair, ALL_FIELDS) for pair in pairs],
+        "transfer": [differences(pair, TRANSFER_FIELDS) for pair in pairs],
     }
     oof = {name: np.full(len(pairs), np.nan) for name in MODEL_LABELS}
     rows, curves = [], []
     with threadpool_limits(limits=1):
-        for fold, (train, test) in enumerate(benchmark.grouped_splits(labels, groups, benchmark.OUTER_FOLDS), start=1):
+        for fold, (train, test) in enumerate(grouped_splits(labels, groups, OUTER_FOLDS), start=1):
             saved = report["folds"][fold - 1]
             assert saved["test_pairs"] == len(test) and saved["test_respondents"] == len(set(groups[test]))
             sample = np.concatenate((train, test))
-            designs = {key: benchmark.encoded_fold(values, labels, train, sample) for key, values in features.items()}
+            designs = {key: encoded_fold(values, labels, train, sample) for key, values in features.items()}
             rows.append(f"\nFold {fold}: {len(train):,} train pairs, {len(test):,} test pairs, "
                         f"{saved['test_respondents']} held-out respondents")
             for name, label in MODEL_LABELS.items():
@@ -60,15 +51,17 @@ def training_history(report, path):
                 design = ("contract" if name == "logistic_with_contract_terms" else
                           "transfer" if name == "public_tiebreaker" else "product")
                 if name == "small_mlp":
-                    predictions, loss = mlp_predictions(settings, *designs[design])
-                    curves.append((fold, settings["alpha"], loss))
+                    train_x, train_y, sample_x = designs[design]
+                    model = fit_model(name, settings, train_x, train_y)
+                    predictions = choice_probabilities(model, sample_x)
+                    curves.append((fold, settings["alpha"], model.loss_curve_))
                 else:
                     estimator = "logistic_regression" if name == "public_tiebreaker" else name
-                    predictions = benchmark.predict(estimator, settings, *designs[design])
+                    predictions = predict(estimator, settings, *designs[design])
                 train_prediction, test_prediction = np.split(predictions, [len(train)])
                 oof[name][test] = test_prediction
-                train_acc = benchmark.choice_credit(labels[train], train_prediction).mean()
-                test_acc = benchmark.choice_credit(labels[test], test_prediction).mean()
+                train_acc = choice_credit(labels[train], train_prediction).mean()
+                test_acc = choice_credit(labels[test], test_prediction).mean()
                 train_loss = log_loss(labels[train], train_prediction, labels=[0, 1])
                 test_loss = log_loss(labels[test], test_prediction, labels=[0, 1])
                 setting = ", ".join(f"{key}={value:g}" for key, value in settings.items())
@@ -80,7 +73,7 @@ def training_history(report, path):
     pooled = [f"Cheaper laptop      {expected['cheaper_laptop']:.4%} (rule without training)"]
     for name, results in oof.items():
         assert np.isfinite(results).all()
-        accuracy = float(benchmark.choice_credit(labels, results).mean())
+        accuracy = float(choice_credit(labels, results).mean())
         assert np.isclose(accuracy, expected[name], atol=1e-12, rtol=0), (name, accuracy, expected[name])
         loss = log_loss(labels, results, labels=[0, 1])
         pooled.append(f"{MODEL_LABELS[name]:18} {accuracy:.4%}  log loss {loss:.6f}")
@@ -91,9 +84,9 @@ def training_history(report, path):
         trace_rows.extend(f"{i},{loss:.9f}" for i, loss in enumerate(trace, start=1))
     return "\n".join([
         "ITM 360 CAMBODIA LAPTOP FINDER", "PUBLIC MODEL TRAINING HISTORY", "",
-        f"Source: {benchmark.SOURCE}", f"CSV SHA-256: {benchmark.CSV_SHA256}",
+        f"Source: {SOURCE}", f"CSV SHA-256: {CSV_SHA256}",
         f"Rows used: {len(pairs):,} pairs from {len(set(groups)):,} respondents",
-        f"Runtime: NumPy {np.__version__}, scikit-learn {sklearn.__version__}, seed {benchmark.SEED}",
+        f"Runtime: NumPy {np.__version__}, scikit-learn {sklearn.__version__}, seed {SEED}",
         "Five respondent-grouped outer folds. Three inner folds selected benchmark settings.",
         "This history replays the selected outer-fold fits and checks their pooled accuracy.",
         "Accuracy gives ties half credit. Log loss is calculated on original pair orientations.",

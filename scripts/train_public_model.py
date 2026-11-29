@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from laptop_pilot.public_choices import fit_public_tiebreaker
+from public_benchmark.training import fit_public_tiebreaker
 
 
 def main():
